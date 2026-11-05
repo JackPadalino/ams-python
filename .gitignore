@@ -9,3 +9,4 @@ students.csv
 .firebase
 .tools
 *-firebase-adminsdk-*.json
+.DS_Store
