@@ -1,21 +1,29 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
 import CodeEditor from "../editor/CodeEditor";
 import { usePythonRunner } from "../python/usePythonRunner";
 import { explainError } from "../python/friendlyErrors";
-import { getSharedFile } from "../lib/files";
+import { getSharedFile, remixFile } from "../lib/files";
+import { rememberLastFile } from "../lib/lastFile";
 import OutputPanel from "../components/OutputPanel";
 import RunButton from "../components/RunButton";
 import Toggle from "../components/Toggle";
 import ThemePicker from "../components/ThemePicker";
-import { ResetIcon } from "../components/Icons";
+import { useToast } from "../components/Toast";
+import { RemixIcon, ResetIcon } from "../components/Icons";
 
-// Read-only view of a student's latest saved file. The viewer can edit the
-// code to try things out, but nothing here is ever saved.
+// Read-only view of someone's latest saved file. The viewer can edit the code
+// to try things out, but nothing here is ever saved. Signed-in viewers can
+// Remix it to get their own copy (e.g. teacher starter code).
 export default function SharePage() {
   const { fileId } = useParams();
+  const { user, profile } = useAuth();
+  const navigate = useNavigate();
+  const toast = useToast();
   const runner = usePythonRunner();
   const editorRef = useRef(null);
+  const [remixing, setRemixing] = useState(false);
 
   const [file, setFile] = useState(undefined); // undefined = loading, null = missing
   const [loadCount, setLoadCount] = useState(0); // bump to reload the editor
@@ -45,6 +53,24 @@ export default function SharePage() {
     setRunSource(code);
     runner.runCode(code);
   }, [runner]);
+
+  const remix = async () => {
+    if (!user) {
+      navigate(`/login?next=${encodeURIComponent(`/share/${fileId}`)}`);
+      return;
+    }
+    setRemixing(true);
+    try {
+      const id = await remixFile(fileId, { uid: user.uid, username: profile.username });
+      rememberLastFile(id);
+      toast("Remixed! This copy is yours to change and save.", "success");
+      navigate("/");
+    } catch (err) {
+      console.error(err);
+      toast("Couldn't remix this file. Try again.", "error");
+      setRemixing(false);
+    }
+  };
 
   const errorLine = useMemo(
     () => (runner.result?.kind === "error" ? explainError(runner.result, runSource).line : null),
@@ -79,7 +105,7 @@ export default function SharePage() {
       </header>
       <div className="share-banner">
         You're viewing <strong>{file.ownerUsername}</strong>'s file. You can edit and run the code to test it, but your
-        changes won't be saved.
+        changes won't be saved. Click <strong>Remix</strong> to get your own copy.
       </div>
       <div className="workspace workspace-share">
         <section className="editor-panel" aria-label="Code editor">
@@ -91,6 +117,15 @@ export default function SharePage() {
             <div className="toolbar-actions">
               <button type="button" className="button button-quiet" onClick={load} title="Throw away your edits and load the latest saved version">
                 <ResetIcon /> {edited ? "Reset to saved version" : "Reload"}
+              </button>
+              <button
+                type="button"
+                className="button"
+                onClick={remix}
+                disabled={remixing || user === undefined || (user && !profile)}
+                title="Make your own copy of this file (starts from the saved version)"
+              >
+                <RemixIcon /> {remixing ? "Remixing…" : user === null ? "Sign in to remix" : "Remix"}
               </button>
               <RunButton status={runner.status} onRun={run} onStop={() => runner.stop()} />
             </div>

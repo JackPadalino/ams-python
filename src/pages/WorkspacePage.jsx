@@ -22,24 +22,7 @@ import Toggle from "../components/Toggle";
 import ThemePicker from "../components/ThemePicker";
 import { useToast } from "../components/Toast";
 import { PlusIcon, SaveIcon, ShareIcon } from "../components/Icons";
-
-const LAST_FILE_KEY = "ams.lastFileId";
-
-function remember(key, value) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // Optional convenience only.
-  }
-}
-
-function recall(key) {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
+import { recallLastFile, rememberLastFile } from "../lib/lastFile";
 
 export default function WorkspacePage() {
   const { user, profile, signOut } = useAuth();
@@ -78,14 +61,14 @@ export default function WorkspacePage() {
     setCurrentId(file?.id ?? null);
     setOpenedCode(file?.code ?? "");
     setEditorCode(file?.code ?? "");
-    if (file) remember(LAST_FILE_KEY, file.id);
+    if (file) rememberLastFile(file.id);
   }, []);
 
   // Pick a file once the list arrives, or when the open file disappears.
   useEffect(() => {
     if (!files) return;
     if (currentId && files.some((f) => f.id === currentId)) return;
-    const last = files.find((f) => f.id === recall(LAST_FILE_KEY));
+    const last = files.find((f) => f.id === recallLastFile());
     openFile(last ?? files[0] ?? null);
   }, [files, currentId, openFile]);
 

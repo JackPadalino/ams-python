@@ -4,6 +4,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
   onSnapshot,
   query,
   serverTimestamp,
@@ -14,7 +15,8 @@ import { db } from "./firebase";
 
 // Firestore layout:
 //   users/{uid}   { username, role: "student" | "admin", autoIndent, theme }
-//   files/{id}    { ownerUid, ownerUsername, name, code, createdAt, updatedAt }
+//   files/{id}    { ownerUid, ownerUsername, name, code, createdAt, updatedAt,
+//                   remixedFromId?, remixedFromUsername? }
 // A file's id doubles as its share link, which is why anyone may read a single
 // file by id (see firestore.rules).
 
@@ -33,16 +35,31 @@ export function subscribeToMyFiles(uid, onFiles, onError) {
   );
 }
 
-export async function createFile({ uid, username, name, code = "" }) {
+export async function createFile({ uid, username, name, code = "", remixedFrom }) {
   const ref = await addDoc(collection(db, "files"), {
     ownerUid: uid,
     ownerUsername: username,
     name,
     code,
+    ...(remixedFrom && { remixedFromId: remixedFrom.id, remixedFromUsername: remixedFrom.ownerUsername }),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
   return ref.id;
+}
+
+// Copies a shared file into the signed-in user's files and returns the new id.
+// It copies the original's latest SAVED code (not edits made on the share
+// page), so remixing can't be used to get pasted code into a student's file.
+export async function remixFile(fileId, { uid, username }) {
+  const original = await getSharedFile(fileId);
+  if (!original) throw new Error("The file no longer exists.");
+  const mine = await getDocs(query(collection(db, "files"), where("ownerUid", "==", uid)));
+  const taken = new Set(mine.docs.map((d) => d.data().name.toLowerCase()));
+  const base = original.name.replace(/\.py$/i, "");
+  let name = `${base}.py`;
+  for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${base} ${n}.py`;
+  return createFile({ uid, username, name, code: original.code, remixedFrom: original });
 }
 
 export function saveFile(id, code) {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 
 export default function LoginPage() {
@@ -8,8 +8,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [params] = useSearchParams();
+  // Only allow returning to a page on this site (e.g. a share link to remix).
+  const next = params.get("next");
+  const returnTo = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
 
-  if (!loading && user) return <Navigate to="/" replace />;
+  if (!loading && user) return <Navigate to={returnTo} replace />;
 
   const submit = async (e) => {
     e.preventDefault();

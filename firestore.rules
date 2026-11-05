@@ -23,9 +23,12 @@ service cloud.firestore {
       }
 
       function validFile(data) {
-        return data.keys().hasOnly(['ownerUid', 'ownerUsername', 'name', 'code', 'createdAt', 'updatedAt'])
+        return data.keys().hasOnly(['ownerUid', 'ownerUsername', 'name', 'code', 'createdAt', 'updatedAt',
+                                    'remixedFromId', 'remixedFromUsername'])
           && data.name is string && data.name.size() > 0 && data.name.size() <= 50
-          && data.code is string && data.code.size() <= 100000;
+          && data.code is string && data.code.size() <= 100000
+          && (!('remixedFromId' in data) || data.remixedFromId is string)
+          && (!('remixedFromUsername' in data) || data.remixedFromUsername is string);
       }
 
       // Anyone with a file's link (its random id) can open that one file.
