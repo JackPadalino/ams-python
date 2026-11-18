@@ -41,6 +41,9 @@ export default function WorkspacePage() {
 
   const focusOnOpen = useRef(false);
 
+  // Teachers (admins) may paste; students may not.
+  const isAdmin = profile?.role === "admin";
+
   const currentFile = files?.find((f) => f.id === currentId) ?? null;
   const dirty = Boolean(currentFile) && editorCode !== currentFile.code;
 
@@ -219,7 +222,7 @@ export default function WorkspacePage() {
                 initialValue={openedCode}
                 onChange={setEditorCode}
                 autoIndent={autoIndent}
-                blockPaste
+                blockPaste={!isAdmin}
                 onPasteBlocked={() => toast("Pasting is turned off. Type your code yourself!", "info")}
                 errorLine={errorLine}
                 onRun={run}

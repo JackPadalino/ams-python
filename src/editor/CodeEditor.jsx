@@ -154,6 +154,8 @@ const CodeEditor = forwardRef(function CodeEditor(
   const callbacks = useRef({});
   callbacks.current = { onChange, onPasteBlocked, onRun, onSave };
 
+  const pasteExtension = (block) => (block ? pasteBlocker(() => callbacks.current.onPasteBlocked?.()) : []);
+
   const buildState = (doc) =>
     EditorState.create({
       doc,
@@ -170,7 +172,7 @@ const CodeEditor = forwardRef(function CodeEditor(
         indentUnit.of("    "),
         EditorState.tabSize.of(4),
         compartments.current.indent.of(autoIndentExtension(autoIndent)),
-        compartments.current.paste.of(blockPaste ? pasteBlocker(() => callbacks.current.onPasteBlocked?.()) : []),
+        compartments.current.paste.of(pasteExtension(blockPaste)),
         Prec.highest(
           keymap.of([
             { key: "Mod-Enter", run: () => (callbacks.current.onRun?.(), true) },
@@ -209,6 +211,11 @@ const CodeEditor = forwardRef(function CodeEditor(
       effects: compartments.current.indent.reconfigure(autoIndentExtension(autoIndent)),
     });
   }, [autoIndent, docKey]);
+
+  useEffect(() => {
+    viewRef.current?.dispatch({ effects: compartments.current.paste.reconfigure(pasteExtension(blockPaste)) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blockPaste, docKey]);
 
   useEffect(() => {
     viewRef.current?.dispatch({ effects: setErrorLine.of(errorLine || null) });
