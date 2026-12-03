@@ -1,0 +1,363 @@
+/*
+   Holiday theme, matching the AMS SWE ticketing app: winter-night sky with a
+   pixel Christmas scene, falling snow, a dark top bar with pixel characters on a
+   zigzag band and string lights, and cream cards with snow piled on top.
+   Pixel art lives in src/assets/holiday/ (copied from the ticketing app).
+*/
+
+:root[data-theme="holiday"] {
+  --bg: #1b2431;
+  --surface: #f5f0e1;
+  --surface-2: #ece4cf;
+  --border: #d8cdb0;
+  --border-strong: #c2b48f;
+  --text: #1f2530;
+  --text-muted: #5b6472;
+  --text-faint: #8a8f99;
+  --accent: #c8433a;
+  --accent-hover: #8f2a24;
+  --accent-soft: #f6dcd6;
+  --run: #1f8f6e;
+  --run-hover: #166b52;
+  --danger: #b3324a;
+  --danger-hover: #8f2438;
+  --warning: #b0701a;
+  --error-bg: #fbeee0;
+  --error-border: #e3b98f;
+  --error-text: #7a2e00;
+  --error-line: #f9e2c6;
+  --error-accent: #c8433a;
+  --error-headline: #8f2a24;
+  --error-inner: #fffdf7;
+  --editor-bg: #fffdf7;
+  --editor-gutter: #f5f0e1;
+  --editor-active: #f8f1e0;
+  --output-bg: #fffdf7;
+  --input-text: #1f8f6e;
+  --stderr: #b3324a;
+  --trace-bg: #1b2431;
+  --trace-text: #f4ecd8;
+  --banner-bg: #f6e3b8;
+  --banner-border: #b0701a;
+  --banner-text: #5a3a0a;
+  --toast-bg: #1f8f6e;
+  --backdrop: rgb(10 15 25 / 0.55);
+  --selection: #f6dcd6;
+  --matching-bracket: #d2ece0;
+  --syn-keyword: #c8433a;
+  --syn-string: #1f8f6e;
+  --syn-number: #b0701a;
+  --syn-comment: #8a8f99;
+  --syn-function: #2f6fa3;
+  --syn-definition: #8f2a24;
+  --radius: 4px;
+}
+
+/* ---------- Night sky and the scene along the bottom ---------- */
+
+[data-theme="holiday"] body {
+  background-color: #1b2431;
+  background-image: url("../../assets/holiday/stars.svg"), linear-gradient(180deg, #1f2937 0%, #1b2431 60%, #141c27 100%);
+  background-size: 288px 288px, 100% 100%;
+  background-attachment: fixed;
+}
+
+[data-theme="holiday"] body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 168px;
+  z-index: -2;
+  pointer-events: none;
+  background: url("../../assets/holiday/scene.svg") repeat-x left bottom / 960px 168px;
+  image-rendering: pixelated;
+}
+
+/* ---------- Falling snow (see SnowFloaters.jsx) ---------- */
+
+@keyframes snow-fall {
+  0% { transform: translate(0, -40px); opacity: 0; }
+  6% { opacity: 0.95; }
+  25% { transform: translate(18px, 24vh); }
+  50% { transform: translate(-16px, 52vh); }
+  75% { transform: translate(14px, 80vh); }
+  100% { transform: translate(-4px, 112vh); opacity: 0.9; }
+}
+
+@keyframes flake-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sprite-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.snow-floaters {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.snow-floaters span {
+  position: absolute;
+  top: 0;
+  line-height: 0;
+  animation: snow-fall linear infinite;
+}
+
+.snow-floaters span.flake svg {
+  animation: flake-spin 24s steps(12) infinite;
+}
+
+.snow-floaters span.flake.reverse svg {
+  animation-direction: reverse;
+}
+
+/* ---------- Top bar ---------- */
+
+.topbar-scene {
+  display: none;
+}
+
+[data-theme="holiday"] .top-bar {
+  position: relative;
+  z-index: 5;
+  height: 62px;
+  padding-bottom: 8px;
+  border-bottom: none;
+  background: linear-gradient(90deg, #141b25, #1f2a3a, #141b25);
+}
+
+/* A red-and-green zigzag band along the bottom; the characters stand on it. */
+[data-theme="holiday"] .top-bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14px;
+  background: url("../../assets/holiday/zigzag.svg") repeat-x left bottom / 16px 14px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* A string of colored lights hangs below it. */
+[data-theme="holiday"] .top-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 24px;
+  background: url("../../assets/holiday/garland.svg") repeat-x left top / 64px 24px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+[data-theme="holiday"] .topbar-scene {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  align-self: flex-end;
+  margin: 0 12px 6px;
+  background: url("../../assets/holiday/topbar-scene.svg") repeat-x center bottom / 538px 48px;
+  image-rendering: pixelated;
+}
+
+[data-theme="holiday"] .brand {
+  color: #f0c040;
+  font-family: "Press Start 2P", monospace;
+  font-weight: 400;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+[data-theme="holiday"] .brand-mark {
+  background: #c8433a;
+  font-family: var(--mono);
+}
+
+[data-theme="holiday"] .top-bar .brand > span:last-child::before {
+  content: "🎄 ";
+}
+
+[data-theme="holiday"] .top-bar .brand > span:last-child::after {
+  content: " 🎁";
+}
+
+[data-theme="holiday"] .top-bar .username,
+[data-theme="holiday"] .top-bar .toggle,
+[data-theme="holiday"] .top-bar .button-quiet {
+  color: #f4ecd8;
+}
+
+[data-theme="holiday"] .top-bar .button-quiet:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(255 255 255 / 0.2);
+  color: #ffffff;
+}
+
+[data-theme="holiday"] .top-bar .theme-picker {
+  background: rgb(255 255 255 / 0.08);
+  border-color: rgb(255 255 255 / 0.18);
+}
+
+[data-theme="holiday"] .top-bar .theme-picker button {
+  color: #d9d2bf;
+}
+
+[data-theme="holiday"] .top-bar .theme-picker button.is-selected {
+  background: #c8433a;
+  color: #ffffff;
+}
+
+/* ---------- Cards: cream with a red outline and snow piled on top ---------- */
+
+/* Above the top bar, so the snow on the cards covers the hanging lights. */
+[data-theme="holiday"] .workspace {
+  position: relative;
+  z-index: 6;
+  padding-top: 26px;
+}
+
+[data-theme="holiday"] .sidebar,
+[data-theme="holiday"] .editor-panel,
+[data-theme="holiday"] .output-panel,
+[data-theme="holiday"] .login-card,
+[data-theme="holiday"] .modal,
+[data-theme="holiday"] .empty-state {
+  position: relative;
+  overflow: visible;
+  border: 2px solid #c8433a;
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+[data-theme="holiday"] .sidebar::before,
+[data-theme="holiday"] .editor-panel::before,
+[data-theme="holiday"] .output-panel::before,
+[data-theme="holiday"] .login-card::before,
+[data-theme="holiday"] .modal::before,
+[data-theme="holiday"] .empty-state::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: -11px;
+  height: 14px;
+  background: url("../../assets/holiday/snow-normal.svg") repeat-x center bottom / 40px 14px;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* The drift depth varies from card to card. */
+[data-theme="holiday"] .output-panel::before,
+[data-theme="holiday"] .login-card::before {
+  top: -15px;
+  height: 18px;
+  background-image: url("../../assets/holiday/snow-deep.svg");
+  background-size: 40px 18px;
+}
+
+[data-theme="holiday"] .sidebar::before {
+  top: -7px;
+  height: 10px;
+  background-image: url("../../assets/holiday/snow-shallow.svg");
+  background-size: 40px 10px;
+}
+
+[data-theme="holiday"] .panel-header {
+  background: var(--surface-2);
+  border-radius: 2px 2px 0 0;
+}
+
+[data-theme="holiday"] .panel-header h2 {
+  color: #8f2a24;
+}
+
+[data-theme="holiday"] .code-editor {
+  overflow: hidden;
+  border-radius: 0 0 2px 2px;
+}
+
+[data-theme="holiday"] .output-scroll {
+  border-radius: 0 0 2px 2px;
+}
+
+[data-theme="holiday"] .empty-state {
+  padding: 28px 32px;
+}
+
+[data-theme="holiday"] .page-loading {
+  color: #f4ecd8;
+}
+
+[data-theme="holiday"] .share-banner {
+  position: relative;
+  z-index: 4;
+  padding-bottom: 14px;
+}
+
+/* ---------- Login card ---------- */
+
+[data-theme="holiday"] .login-card .brand {
+  color: #8f2a24;
+  font-size: 14px;
+  justify-content: center;
+}
+
+.login-sprites {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.login-sprites span {
+  display: inline-block;
+  line-height: 0;
+  animation: sprite-bob 0.9s steps(2, end) infinite;
+}
+
+.login-sprites span:nth-child(2) { animation-delay: -0.2s; }
+.login-sprites span:nth-child(3) { animation-delay: -0.4s; }
+.login-sprites span:nth-child(4) { animation-delay: -0.6s; }
+
+[data-theme="holiday"] .toast {
+  font-family: "Press Start 2P", monospace;
+  font-size: 10px;
+  font-weight: 400;
+  border-radius: 4px;
+}
+
+/* ---------- Small screens and reduced motion ---------- */
+
+@media (max-width: 980px) {
+  [data-theme="holiday"] .topbar-scene {
+    display: none;
+  }
+
+  [data-theme="holiday"] .top-bar {
+    height: auto;
+    padding-bottom: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-floaters {
+    display: none;
+  }
+
+  .login-sprites span {
+    animation: none;
+  }
+}

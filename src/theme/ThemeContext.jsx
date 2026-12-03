@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { setThemePreference } from "../lib/files";
+import { SnowFloaters } from "./holiday/SnowFloaters";
 
 export const THEMES = [
   { id: "light", label: "Light" },
   { id: "dark", label: "Dark" },
   { id: "retro", label: "Retro '90s" },
+  { id: "holiday", label: "Holiday" },
 ];
 
 const STORAGE_KEY = "ams.theme";
@@ -50,7 +52,12 @@ export function ThemeProvider({ children }) {
     [user],
   );
 
-  return <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={{ theme, setTheme }}>
+      {theme === "holiday" && <SnowFloaters />}
+      {children}
+    </ThemeContext.Provider>
+  );
 }
 
 export function useTheme() {

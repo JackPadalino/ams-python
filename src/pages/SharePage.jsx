@@ -98,6 +98,7 @@ export default function SharePage() {
           <span className="brand-mark">&gt;_</span>
           <span>AMS Python</span>
         </div>
+        <div className="topbar-scene" aria-hidden="true" />
         <div className="top-bar-right">
           <ThemePicker />
           <Toggle label="Auto-indent" checked={autoIndent} onChange={setAutoIndent} />

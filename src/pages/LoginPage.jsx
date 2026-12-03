@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { useTheme } from "../theme/ThemeContext";
+import { PixelGift, PixelSnowman, PixelTree } from "../theme/holiday/SnowFloaters";
 
 export default function LoginPage() {
   const { user, loading, signIn } = useAuth();
+  const { theme } = useTheme();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -40,6 +43,14 @@ export default function LoginPage() {
   return (
     <main className="login-page">
       <form className="login-card" onSubmit={submit}>
+        {theme === "holiday" && (
+          <div className="login-sprites" aria-hidden="true">
+            <span><PixelGift tone={0} size={30} /></span>
+            <span><PixelSnowman size={40} /></span>
+            <span><PixelTree size={44} /></span>
+            <span><PixelGift tone={1} size={30} /></span>
+          </div>
+        )}
         <div className="brand brand-large">
           <span className="brand-mark">&gt;_</span>
           <span>AMS Python</span>

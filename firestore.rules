@@ -14,7 +14,7 @@ service cloud.firestore {
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['autoIndent', 'theme'])
         && (!('autoIndent' in request.resource.data) || request.resource.data.autoIndent is bool)
-        && (!('theme' in request.resource.data) || request.resource.data.theme in ['light', 'dark', 'retro']);
+        && (!('theme' in request.resource.data) || request.resource.data.theme in ['light', 'dark', 'retro', 'holiday']);
     }
 
     match /files/{fileId} {
