@@ -75,6 +75,18 @@
   image-rendering: pixelated;
 }
 
+/* On the workspace and share pages the scene is drawn at 3x (the art is 240x42,
+   with the figures in its bottom 31 rows), and the panels stop just above the
+   figures so the whole cast stays in view. */
+[data-theme="holiday"] body:has(.workspace)::after {
+  height: 126px;
+  background-size: 720px 126px;
+}
+
+[data-theme="holiday"] .workspace {
+  padding-bottom: 98px;
+}
+
 /* ---------- Falling snow (see SnowFloaters.jsx) ---------- */
 
 @keyframes snow-fall {
